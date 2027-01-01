@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Your account')}"></head>
+<body>
+<main th:replace="~{shared :: auth(~{:: section})}">
+    <section>
+        <h1>You’re signed in</h1>
+        <p class="eyebrow" th:if="${role}" th:text="${#strings.capitalize(#strings.toLowerCase(role))} + ' account'"></p>
+        <p th:text="${email}"></p>
+        <form th:action="@{/logout}" method="post">
+            <button class="button" type="submit">Sign out</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

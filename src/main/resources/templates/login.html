@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Sign in')}"></head>
+<body>
+<main th:replace="~{shared :: auth(~{:: section})}">
+    <section>
+        <h1>Welcome back</h1>
+        <p>Sign in to your Food Recovery account.</p>
+        <p class="notice error" role="alert" th:if="${param.error}">
+            Unable to sign in. Check your email and password.
+        </p>
+        <p class="notice" role="status" th:if="${param.registered}">Account created. You can now sign in.</p>
+        <p class="notice" role="status" th:if="${param.logout}">You’re signed out.</p>
+        <form th:action="@{/login}" method="post">
+            <div th:replace="~{shared :: credentials(false)}"></div>
+            <button class="button" type="submit">Sign in <svg th:replace="~{shared :: arrow}"></svg></button>
+        </form>
+        <p class="auth-link">New to Food Recovery?
+            <a th:href="@{/register}">Create an account</a>
+        </p>
+    </section>
+</main>
+</body>
+</html>

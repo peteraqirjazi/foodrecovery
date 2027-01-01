@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Food Recovery'">Food Recovery</title>
+    <link rel="icon" th:href="@{/public/mark.svg}">
+    <link rel="preload" th:href="@{/public/dm-sans.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/public/site.css}">
+    <script defer th:src="@{/public/site.js}"></script>
+</head>
+<body>
+<a th:fragment="brand" class="brand" th:href="@{/}" aria-label="Food Recovery home">
+    <img th:src="@{/public/mark.svg}" width="42" height="42" alt="">
+    <span>Food<span>Recovery</span></span>
+</a>
+
+<svg th:fragment="arrow" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 12h16m-7-7 7 7-7 7"/>
+</svg>
+<svg th:fragment="business" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 11v10h16V11M4 3h16l2 5a3.35 3.35 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.35 3.35 0 0 1 2 8ZM9 21v-6h6v6"/>
+</svg>
+<svg th:fragment="recipient" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M14 11c-1.4-1-5-3.4-5-6a2.8 2.8 0 0 1 5-1.6A2.8 2.8 0 0 1 19 5c0 2.6-3.6 5-5 6Z"/>
+    <path d="M2 12h5l4 2h3a2 2 0 0 1 0 4h-4m6-2 3-2c2.2-1.5 4.1.9 2.3 2.7L15 22l-8-2H2"/>
+</svg>
+
+<main th:fragment="auth(content)" class="auth-layout">
+    <section class="auth-panel">
+        <a th:replace="~{shared :: brand}"></a>
+        <div class="auth-content" th:insert="${content}"></div>
+        <a class="back" th:href="@{/}"><svg th:replace="~{shared :: arrow}"></svg>Back to home</a>
+    </section>
+    <div class="auth-art" aria-hidden="true">
+        <div th:replace="~{shared :: food}"></div>
+        <p>Good food. Greater impact.</p>
+    </div>
+</main>
+
+<div th:fragment="food" class="food">
+    <svg viewBox="0 0 640 510" class="drawing" aria-hidden="true">
+        <path fill="#e4f2df" d="M100 385C-8 258 84 113 252 55 438-10 566 85 587 206 624 425 448 512 255 479 188 468 140 441 100 385Z"/>
+        <path d="M74 363C-8 341 9 277 63 282S92 352 28 354C-30 356 3 438 147 424M484 368C655 351 692 164 544 120Q488 102 532 70"
+              fill="none" stroke="#459361" stroke-width="3.2" stroke-dasharray="8 11" stroke-linecap="round"/>
+        <g transform="translate(547 15) rotate(14)">
+            <path fill="#19734b" d="M0 68S-27 42-27 27a27 27 0 1 1 54 0C27 42 0 68 0 68Z"/>
+            <circle cy="27" r="10" fill="#fffdf7"/>
+        </g>
+        <path d="m60 77-23-9m43-9L58 31m49 13-3-27" stroke="#f6ae39" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <img class="box" th:src="@{/public/food-box.webp}" width="1402" height="1122"
+         alt="A box filled with fresh produce and bread" fetchpriority="high">
+    <img class="stamp" th:src="@{/public/mark.svg}" alt="">
+</div>
+
+<div th:fragment="credentials(registering)" class="credentials">
+    <label for="email">Email address</label>
+    <input id="email" type="email" th:name="${registering ? 'email' : 'username'}"
+           placeholder="you@organization.org" autocomplete="username" maxlength="254" required>
+    <label for="password">Password</label>
+    <div class="password">
+        <input id="password" type="password" name="password" required
+               th:autocomplete="${registering ? 'new-password' : 'current-password'}"
+               th:placeholder="${registering ? 'At least 12 characters' : 'Enter your password'}"
+               th:minlength="${registering ? 12 : null}" th:maxlength="${registering ? 72 : null}">
+        <button type="button" class="reveal" aria-controls="password" aria-label="Show password" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12q10-16 20 0-10 16-20 0Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="slash" d="M3 3l18 18"/>
+            </svg>
+        </button>
+    </div>
+</div>
+</body>
+</html>

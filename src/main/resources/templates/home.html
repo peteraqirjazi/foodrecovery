@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" class="home" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('Share surplus food locally')}"></head>
+<body>
+<header class="topbar">
+    <div class="wrap">
+        <a th:replace="~{shared :: brand}"></a>
+        <nav id="navigation" aria-label="Main">
+            <a href="#how">How it works</a>
+            <a href="#who">Who it’s for</a>
+            <a href="#faq">FAQs</a>
+        </nav>
+        <div class="actions">
+            <a th:unless="${signedIn}" th:href="@{/login}">Sign in</a>
+            <a th:unless="${signedIn}" class="button" th:href="@{/register}">Get started <svg th:replace="~{shared :: arrow}"></svg></a>
+            <a th:if="${signedIn}" class="button" th:href="@{/account}">My account <svg th:replace="~{shared :: arrow}"></svg></a>
+            <button type="button" class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation" hidden>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<main>
+    <section class="hero wrap">
+        <div class="lead">
+            <p class="eyebrow">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 3C18 7 8 2 5 11a7 7 0 0 0 8 9C21 18 22 10 21 3ZM3 22c2-6 7-9 12-11"/>
+                </svg>
+                Local food recovery network
+            </p>
+            <h1>Good food.<br><span>Greater <span class="accent">impact.<svg viewBox="0 0 260 24" aria-hidden="true" preserveAspectRatio="none">
+                <path d="M3 17Q117-9 250 10Q269 16 249 16Q139 7 7 24Q-3 24 3 17" fill="#ffb53b"/>
+            </svg></span></span></h1>
+            <p class="summary">We connect local businesses with food banks, shelters, and charities to get surplus food to neighbors who need it.</p>
+            <div class="choices" th:unless="${signedIn}">
+                <a class="button" th:href="@{/register}">Create an account <svg th:replace="~{shared :: arrow}"></svg></a>
+                <a class="button secondary" th:href="@{/login}">Sign in</a>
+            </div>
+            <a th:if="${signedIn}" class="button" th:href="@{/account}">My account <svg th:replace="~{shared :: arrow}"></svg></a>
+        </div>
+        <div th:replace="~{shared :: food}"></div>
+    </section>
+    <section id="how">
+        <div class="wrap">
+            <h2>How it works</h2>
+            <ol class="steps">
+                <li>
+                    <div class="illustration">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path fill="#fff" d="M12 31 7 17l17 3 30-4-2 35-20 7-20-7Z"/>
+                            <path fill="#a4d995" d="M14 32c-2-6 0-10 6-10-10-6-1-17 6-9 0-13 13-10 11 2 7-4 12 3 7 10Z"/>
+                            <path fill="#ffca70" d="M36 27 46 8c5-8 14-1 10 6L43 34Z"/>
+                            <path d="m45 11 5 3m-9 4 5 3M24 17l6 10"/>
+                            <path fill="#fff" d="m12 25 20 6 20-6v25l-20 7-20-7Z"/>
+                            <path fill="#c6eabe" d="M32 31v26l20-7V25Z"/>
+                            <path fill="#fff" d="m12 25-6 8 20 7 6-9 6 9 20-7-6-8-20 6Z"/>
+                        </svg>
+                    </div>
+                    <h3>Share surplus food</h3>
+                    <p>Businesses list what’s available, how much they have, and when to pick it up.</p>
+                </li>
+                <li>
+                    <div class="illustration">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path fill="#fff" d="m4 24 16-6 23 6 15-6 2 34-16 6-24-6-16 6Z"/>
+                            <path d="M20 18v34m24-28v34"/>
+                            <path stroke-dasharray="3 5" d="M10 46q0-16 12-6t14 6q12-11 18-10"/>
+                            <path fill="#ffb940" d="M33 43C28 36 17 25 17 19a16 16 0 0 1 32 0c0 7-11 17-16 24Z"/>
+                            <circle cx="33" cy="19" r="6" fill="#fff"/>
+                        </svg>
+                    </div>
+                    <h3>Find a local match</h3>
+                    <p>Nearby organizations are matched by food needs, storage space, and pickup times.</p>
+                </li>
+                <li>
+                    <div class="illustration">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <path fill="#ff956c" d="M34 30C24 23 20 19 20 14c0-8 10-11 14-4 5-7 15-4 15 4 0 5-5 10-15 16Z"/>
+                            <path fill="#fff" d="M13 35h9l8 4h11q6 2 3 7l10-8q6-3 6 4L43 56H29l-16-5Zm30 11H30"/>
+                            <path fill="#ffb484" d="M4 31h11v24H4Z"/>
+                        </svg>
+                    </div>
+                    <h3>Coordinate pickup</h3>
+                    <p>Recipients confirm a pickup and collect the food for their community.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+    <section class="wrap" id="who">
+        <h2>Who it’s for</h2>
+        <div class="groups">
+            <article>
+                <svg th:replace="~{shared :: business}"></svg>
+                <h3>Businesses</h3>
+                <p>From neighborhood bakeries and cafés to grocery stores and restaurants, share extra food with local organizations.</p>
+                <a th:unless="${signedIn}" th:href="@{/register(role='BUSINESS')}">Register a business <svg th:replace="~{shared :: arrow}"></svg></a>
+            </article>
+            <article>
+                <svg th:replace="~{shared :: recipient}"></svg>
+                <h3>Recipients</h3>
+                <p>Food banks, shelters, community kitchens, and charities can find food that fits the needs of the people they serve.</p>
+                <a th:unless="${signedIn}" th:href="@{/register(role='RECIPIENT')}">Register as a recipient <svg th:replace="~{shared :: arrow}"></svg></a>
+            </article>
+        </div>
+    </section>
+    <section class="wrap" id="faq">
+        <h2>Frequently asked questions</h2>
+        <details>
+            <summary>How do I get started?</summary>
+            <p><a th:href="@{/register}">Create an account</a> with your organization’s email address. Choose Business to donate food or Recipient to collect it.</p>
+        </details>
+        <details>
+            <summary>Can I sign up as an individual?</summary>
+            <p>Food Recovery connects businesses with organizations. If you need food for yourself or your family, contact a local food bank or community pantry directly.</p>
+        </details>
+        <details>
+            <summary>Can I arrange a pickup today?</summary>
+            <p>Registration and sign-in are open. Food listings, local matching, and pickup coordination are still in development.</p>
+        </details>
+    </section>
+</main>
+<footer><div class="wrap"><a th:replace="~{shared :: brand}"></a><a href="#">Back to top ↑</a></div></footer>
+</body>
+</html>

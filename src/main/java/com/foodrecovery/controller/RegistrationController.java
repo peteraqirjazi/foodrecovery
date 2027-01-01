@@ -32,7 +32,8 @@ public class RegistrationController {
     }
 
     @GetMapping("/register")
-    public String registrationPage() {
+    public String registrationPage(@RequestParam(required = false) String role, Model model) {
+        model.addAttribute("recipient", "RECIPIENT".equals(role));
         return "register";
     }
 
@@ -42,6 +43,7 @@ public class RegistrationController {
             BindingResult errors,
             Model model) {
 
+        model.addAttribute("recipient", request.role() == AccountRole.RECIPIENT);
         if (errors.hasErrors()) {
             model.addAttribute("error", "Invalid registration details.");
             return "register";
@@ -83,13 +85,7 @@ public class RegistrationController {
             return "register";
         }
 
-        return "redirect:/login";
-    }
-
-    @GetMapping("/account")
-    @ResponseBody
-    public String accountPage() {
-        return "You have successfully signed in!";
+        return "redirect:/login?registered";
     }
 
     public record RegistrationRequest(

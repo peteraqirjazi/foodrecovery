@@ -44,8 +44,12 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/",
                                 "/register",
                                 "/login",
+                                "/login/business",
+                                "/login/recipient",
+                                "/public/**",
                                 "/style.css",
                                 "/error"
                         ).permitAll()
@@ -53,11 +57,13 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
+                        .loginPage("/login")
+                        .failureUrl("/login?error")
                         .defaultSuccessUrl("/account", true)
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login")
+                        .logoutSuccessUrl("/login?logout")
                 );
 
         return http.build();
