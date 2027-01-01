@@ -55,6 +55,15 @@ a.brand {
     color: var(--ink);
 }
 .brand span span { color: var(--grass); }
+.brand small {
+    display: block;
+    margin-top: 4px;
+    font-size: clamp(11px, .48em, 13px);
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--text);
+}
+.brand strong { color: var(--ink); font-weight: 800; }
 .menu { display: none; }
 .button, .topbar .button {
     display: inline-flex;
@@ -357,6 +366,11 @@ form .button { width: 100%; margin-top: 26px; min-height: 52px; }
     .steps li::after, .auth-art { display: none; }
     .auth-layout { display: flex; justify-content: center; }
     .auth-panel { width: 100%; max-width: 530px; padding: 30px 6%; }
+}
+@media (max-height: 870px) {
+    .auth-panel { padding-block: 24px; gap: 22px; }
+    form:has(.account-type) { margin-block: 20px 16px; }
+    form:has(.account-type) .credentials label { margin-top: 14px; }
 }
 @media (max-width: 520px) {
     .topbar .button:not(:only-of-type) { display: none; }

@@ -12,7 +12,9 @@
 <body>
 <a th:fragment="brand" class="brand" th:href="@{/}" aria-label="Food Recovery home">
     <img th:src="@{/public/mark.svg}" width="42" height="42" alt="">
-    <span>Food<span>Recovery</span></span>
+    <span>Food<span>Recovery</span>
+        <small th:if="${showCredit}">Powered by <strong>Klaviyo</strong></small>
+    </span>
 </a>
 
 <svg th:fragment="arrow" class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -64,14 +66,24 @@
                th:autocomplete="${registering ? 'new-password' : 'current-password'}"
                th:placeholder="${registering ? 'At least 12 characters' : 'Enter your password'}"
                th:minlength="${registering ? 12 : null}" th:maxlength="${registering ? 72 : null}">
-        <button type="button" class="reveal" aria-controls="password" aria-label="Show password" hidden>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 12q10-16 20 0-10 16-20 0Z"/>
-                <circle cx="12" cy="12" r="3"/>
-                <path class="slash" d="M3 3l18 18"/>
-            </svg>
-        </button>
+        <button th:replace="~{shared :: reveal('password', 'password')}"></button>
     </div>
+    <th:block th:if="${registering}">
+        <label for="confirmPassword">Re-enter password</label>
+        <div class="password">
+            <input id="confirmPassword" type="password" name="confirmPassword" required
+                   autocomplete="new-password" maxlength="72" placeholder="Re-enter your password">
+            <button th:replace="~{shared :: reveal('confirmPassword', 're-entered password')}"></button>
+        </div>
+    </th:block>
 </div>
+<button th:fragment="reveal(field, description)" type="button" class="reveal" hidden
+        th:attr="aria-controls=${field},aria-label=|Show ${description}|,data-description=${description}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12q10-16 20 0-10 16-20 0Z"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path class="slash" d="M3 3l18 18"/>
+    </svg>
+</button>
 </body>
 </html>

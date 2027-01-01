@@ -47,8 +47,17 @@ public class RegistrationController {
             model.addAttribute("error", "Choose Business or Recipient to continue.");
             return "register";
         }
+        if (errors.hasFieldErrors("confirmPassword")) {
+            model.addAttribute("error", "Re-enter your password to confirm it.");
+            return "register";
+        }
         if (errors.hasErrors()) {
             model.addAttribute("error", "Invalid registration details.");
+            return "register";
+        }
+
+        if (!request.password().equals(request.confirmPassword())) {
+            model.addAttribute("error", "Passwords do not match. Please try again.");
             return "register";
         }
 
@@ -94,6 +103,7 @@ public class RegistrationController {
     public record RegistrationRequest(
             @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(min = 12, max = 72) String password,
+            @NotBlank String confirmPassword,
             @NotNull AccountRole role
     ) {}
 }

@@ -45,6 +45,7 @@ class PublicPagesTests {
                 .andExpect(content().string(not(containsString("href=\"/login/"))));
         mvc.perform(get("/public/site.css")).andExpect(status().isOk());
         mvc.perform(get("/login")).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("name=\"confirmPassword\""))))
                 .andExpect(content().string(not(containsString("name=\"portal\""))))
                 .andExpect(content().string(not(containsString("name=\"role\""))))
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
@@ -59,15 +60,35 @@ class PublicPagesTests {
         for (String path : new String[]{"/register", "/register?role=BUSINESS", "/register?role=RECIPIENT"}) {
             mvc.perform(get(path))
                     .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("name=\"confirmPassword\"")))
                     .andExpect(content().string(containsString("value=\"BUSINESS\"")))
                     .andExpect(content().string(containsString("value=\"RECIPIENT\"")))
                     .andExpect(content().string(not(containsString("checked"))));
         }
         String email = "undecided@example.org";
-        mvc.perform(post("/register").with(csrf()).param("email", email).param("password", password))
+        mvc.perform(post("/register").with(csrf()).param("email", email).param("password", password)
+                        .param("confirmPassword", password))
                 .andExpect(view().name("register"))
                 .andExpect(model().attributeHasFieldErrors("registrationRequest", "role"))
                 .andExpect(content().string(not(containsString("checked"))));
+        assertThat(accounts.existsByEmail(email)).isFalse();
+    }
+
+    @Test
+    void registrationRequiresMatchingPasswords() throws Exception {
+        String email = "bakery@example.org";
+        mvc.perform(post("/register").with(csrf()).param("role", "BUSINESS")
+                        .param("email", email).param("password", password))
+                .andExpect(view().name("register"))
+                .andExpect(model().attributeHasFieldErrors("registrationRequest", "confirmPassword"));
+        assertThat(accounts.existsByEmail(email)).isFalse();
+
+        mvc.perform(post("/register").with(csrf()).param("role", "BUSINESS")
+                        .param("email", email).param("password", password)
+                        .param("confirmPassword", password + " "))
+                .andExpect(view().name("register"))
+                .andExpect(content().string(containsString("Passwords do not match")))
+                .andExpect(content().string(not(containsString(password))));
         assertThat(accounts.existsByEmail(email)).isFalse();
     }
 
@@ -76,12 +97,14 @@ class PublicPagesTests {
     void sharedSignInUsesTheRegisteredRole(AccountRole role, String label) throws Exception {
         String email = "member@example.org";
         mvc.perform(post("/register").with(csrf())
-                        .param("email", email).param("password", "short").param("role", role.name()))
+                        .param("email", email).param("password", "short").param("confirmPassword", "short")
+                        .param("role", role.name()))
                 .andExpect(view().name("register"))
                 .andExpect(model().attribute("selectedRole", role))
                 .andExpect(content().string(containsString("checked=\"checked\"")));
         mvc.perform(post("/register").with(csrf())
-                        .param("email", email).param("password", password).param("role", role.name()))
+                        .param("email", email).param("password", password).param("confirmPassword", password)
+                        .param("role", role.name()))
                 .andExpect(redirectedUrl("/login?registered"));
         var account = accounts.findByEmail(email).orElseThrow();
         assertThat(account.getRole()).isEqualTo(role);
@@ -123,7 +146,7 @@ class PublicPagesTests {
     void sharedSignInPreservesExistingAdminAccessWithoutAllowingAdminRegistration() throws Exception {
         String email = "admin@example.org";
         mvc.perform(post("/register").with(csrf()).param("email", email)
-                        .param("password", password).param("role", "ADMIN"))
+                        .param("password", password).param("confirmPassword", password).param("role", "ADMIN"))
                 .andExpect(model().attributeExists("error"));
         assertThat(accounts.existsByEmail(email)).isFalse();
         accounts.save(new UserAccount(email, encoder.encode(password), AccountRole.ADMIN));

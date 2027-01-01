@@ -40,13 +40,23 @@ if (formLink) {
     });
 }
 
-const reveal = document.querySelector(".reveal");
-if (reveal) {
-    const password = document.getElementById("password");
+for (const reveal of document.querySelectorAll(".reveal")) {
+    const password = document.getElementById(reveal.getAttribute("aria-controls"));
     reveal.hidden = false;
     reveal.addEventListener("click", () => {
         const show = password.type === "password";
         password.type = show ? "text" : "password";
-        reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        reveal.setAttribute("aria-label", (show ? "Hide " : "Show ") + reveal.dataset.description);
     });
+}
+
+const confirmation = document.getElementById("confirmPassword");
+if (confirmation) {
+    const password = document.getElementById("password");
+    const checkMatch = () => {
+        const mismatch = confirmation.value && confirmation.value !== password.value;
+        confirmation.setCustomValidity(mismatch ? "Passwords do not match. Please try again." : "");
+    };
+    password.addEventListener("input", checkMatch);
+    confirmation.addEventListener("input", checkMatch);
 }
