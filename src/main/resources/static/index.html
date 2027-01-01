@@ -1,11 +1,58 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Food Recovery Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Food Recovery</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
 </head>
 <body>
-    <h1>Food Recovery Platform</h1>
+
+<header>
+    <h1>Food Recovery</h1>
     <p>Powered by Klaviyo</p>
-    <p>Application is running successfully!</p>
+</header>
+
+<main>
+    <section>
+        <h2>Create Food Listing</h2>
+
+        <form id="listingForm">
+            <label for="foodName">Food name</label>
+            <input id="foodName" required>
+
+            <label for="businessName">Business name</label>
+            <input id="businessName" required>
+
+            <label for="servings">Servings</label>
+            <input id="servings" type="number"
+                   min="1" required>
+
+            <label for="allergens">Allergens</label>
+            <input id="allergens"
+                   placeholder="List known allergens">
+
+            <label for="pickupDeadline">
+                Pickup deadline
+            </label>
+            <input id="pickupDeadline"
+                   type="datetime-local" required>
+
+            <label for="description">Description</label>
+            <textarea id="description"></textarea>
+
+            <button type="submit">Create Listing</button>
+            <p id="message" role="status"></p>
+        </form>
+    </section>
+
+    <section>
+        <h2>Food Listings</h2>
+        <div id="listings"></div>
+    </section>
+</main>
+
 </body>
 </html>
