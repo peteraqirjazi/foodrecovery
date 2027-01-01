@@ -1,7 +1,7 @@
 package com.foodrecovery.controller;
 
-import com.foodrecovery.model.AccountRole;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,13 +29,11 @@ public class PageController {
 
     @GetMapping("/account")
     public String account(Principal principal, HttpServletRequest request, Model model) {
+        if (request.isUserInRole("BUSINESS")) return "redirect:/business/dashboard";
+        if (request.isUserInRole("RECIPIENT")) return "redirect:/recipient/dashboard";
+        if (!request.isUserInRole("ADMIN")) throw new AccessDeniedException("Unknown account role");
         model.addAttribute("email", principal.getName());
-        for (AccountRole role : AccountRole.values()) {
-            if (request.isUserInRole(role.name())) {
-                model.addAttribute("role", role.name());
-                break;
-            }
-        }
+        model.addAttribute("role", "ADMIN");
         return "account";
     }
 }

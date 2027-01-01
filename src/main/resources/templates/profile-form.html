@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${editing ? 'Edit profile' : 'Set up your profile'})}"></head>
+<body>
+<header th:replace="~{shared :: profileHeader}"></header>
+<main class="wrap profile-page setup">
+    <a class="back" th:if="${editing}" th:href="@{${base} + '/dashboard'}">
+        <svg th:replace="~{shared :: arrow}"></svg>Back to dashboard
+    </a>
+    <p class="kicker" th:text="${business ? 'Business account' : 'Recipient account'}"></p>
+    <h1 th:text="${editing ? 'Edit profile' : 'Set up your profile'}"></h1>
+    <p class="intro" th:if="${!editing}">Tell us about your organization. You can edit your profile while you wait for approval.</p>
+    <form class="profile-card profile-form" method="post" th:action="@{${action}}" th:object="${profile}">
+        <p class="form-error" role="alert" th:if="${#fields.hasAnyErrors()}">Check the highlighted fields and try again.</p>
+        <fieldset>
+            <legend>Organization details</legend>
+            <div class="fields">
+                <div th:if="${business}">
+                    <label for="businessName">Business name</label>
+                    <input th:field="*{businessName}" th:errorclass="invalid" autocomplete="organization" maxlength="255" required>
+                    <span class="field-error" th:errors="*{businessName}"></span>
+                </div>
+                <div th:unless="${business}">
+                    <label for="recipientName">Organization name</label>
+                    <input th:field="*{recipientName}" th:errorclass="invalid" autocomplete="organization" maxlength="255" required>
+                    <span class="field-error" th:errors="*{recipientName}"></span>
+                </div>
+                <div th:if="${business}">
+                    <label for="businessCategory">Business category</label>
+                    <select th:field="*{businessCategory}" th:errorclass="invalid" required>
+                        <option value="">Select a category</option>
+                        <option th:each="category : ${categories}" th:value="${category}"
+                                th:text="${#strings.capitalizeWords(#strings.toLowerCase(#strings.replace(category.name(), '_', ' ')))}"></option>
+                    </select>
+                    <span class="field-error" th:errors="*{businessCategory}"></span>
+                </div>
+                <div th:unless="${business}">
+                    <label for="recipientCategory">Organization category</label>
+                    <select th:field="*{recipientCategory}" th:errorclass="invalid" required>
+                        <option value="">Select a category</option>
+                        <option th:each="category : ${categories}" th:value="${category}"
+                                th:text="${#strings.capitalizeWords(#strings.toLowerCase(#strings.replace(category.name(), '_', ' ')))}"></option>
+                    </select>
+                    <span class="field-error" th:errors="*{recipientCategory}"></span>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Location and contact</legend>
+            <div class="fields">
+                <div class="full">
+                    <label for="streetAddress">Street address</label>
+                    <input th:field="*{streetAddress}" th:errorclass="invalid" autocomplete="street-address" maxlength="255" required>
+                    <span class="field-error" th:errors="*{streetAddress}"></span>
+                </div>
+                <div>
+                    <label for="city">City</label>
+                    <input th:field="*{city}" th:errorclass="invalid" autocomplete="address-level2" maxlength="255" required>
+                    <span class="field-error" th:errors="*{city}"></span>
+                </div>
+                <div>
+                    <label for="state">State or province</label>
+                    <input th:field="*{state}" th:errorclass="invalid" autocomplete="address-level1" maxlength="100" required>
+                    <span class="field-error" th:errors="*{state}"></span>
+                </div>
+                <div>
+                    <label for="postalCode">Postal code</label>
+                    <input th:field="*{postalCode}" th:errorclass="invalid" autocomplete="postal-code" maxlength="16" required>
+                    <span class="field-error" th:errors="*{postalCode}"></span>
+                </div>
+                <div>
+                    <label for="phoneNumber">Phone number</label>
+                    <input type="tel" th:field="*{phoneNumber}" th:errorclass="invalid" autocomplete="tel" maxlength="32" required>
+                    <span class="field-error" th:errors="*{phoneNumber}"></span>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset th:if="${business}">
+            <legend>Pickup details</legend>
+            <label for="pickupInstructions">Pickup instructions <span>(optional)</span></label>
+            <textarea th:field="*{pickupInstructions}" th:errorclass="invalid" rows="3" maxlength="255"
+                      placeholder="Where should a recipient go when they arrive?"></textarea>
+            <span class="field-error" th:errors="*{pickupInstructions}"></span>
+        </fieldset>
+        <fieldset th:unless="${business}">
+            <legend>Collection and storage</legend>
+            <div class="fields">
+                <div class="full">
+                    <label for="collectionRadiusMiles">Collection radius (miles)</label>
+                    <input type="number" th:field="*{collectionRadiusMiles}" th:errorclass="invalid"
+                           min="0.01" max="12500" step="0.01" required>
+                    <span class="field-error" th:errors="*{collectionRadiusMiles}"></span>
+                </div>
+                <div>
+                    <label for="dailyServingDemand">Servings needed per day</label>
+                    <input type="number" th:field="*{dailyServingDemand}" th:errorclass="invalid" min="1" max="2147483647" required>
+                    <span class="field-error" th:errors="*{dailyServingDemand}"></span>
+                </div>
+                <div>
+                    <label for="storageCapacityServings">Storage capacity (servings)</label>
+                    <input type="number" th:field="*{storageCapacityServings}" th:errorclass="invalid" min="1" max="2147483647" required>
+                    <span class="field-error" th:errors="*{storageCapacityServings}"></span>
+                </div>
+                <div>
+                    <label class="check"><input type="checkbox" th:field="*{hasRefrigeration}"> Refrigeration available</label>
+                    <span class="field-error" th:errors="*{hasRefrigeration}"></span>
+                </div>
+                <div>
+                    <label class="check"><input type="checkbox" th:field="*{hasFreezer}"> Freezer available</label>
+                    <span class="field-error" th:errors="*{hasFreezer}"></span>
+                </div>
+                <div class="full">
+                    <label for="collectionInstructions">Collection instructions <span>(optional)</span></label>
+                    <textarea th:field="*{collectionInstructions}" th:errorclass="invalid" rows="3" maxlength="255"
+                              placeholder="Include collection hours or any transport requirements."></textarea>
+                    <span class="field-error" th:errors="*{collectionInstructions}"></span>
+                </div>
+            </div>
+        </fieldset>
+        <div class="profile-actions">
+            <a th:if="${editing}" th:href="@{${base} + '/dashboard'}">Cancel</a>
+            <button type="submit" class="button">
+                <span th:text="${editing ? 'Save changes' : 'Create profile'}"></span>
+                <svg th:replace="~{shared :: arrow}"></svg>
+            </button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

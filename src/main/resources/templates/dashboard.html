@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${business ? 'Business dashboard' : 'Recipient dashboard'})}"></head>
+<body>
+<header th:replace="~{shared :: profileHeader}"></header>
+<main class="wrap profile-page dashboard">
+    <p th:if="${message}" class="confirmation" role="status" th:text="${message}"></p>
+    <section class="profile-heading">
+        <div>
+            <p class="kicker" th:text="${business ? 'Business dashboard' : 'Recipient dashboard'}"></p>
+            <h1 th:text="${business ? profile.businessName : profile.recipientName}"></h1>
+            <p class="category" th:with="category=${business ? profile.businessCategory : profile.recipientCategory}"
+               th:text="${#strings.capitalizeWords(#strings.toLowerCase(#strings.replace(category.name(), '_', ' ')))}"></p>
+        </div>
+        <div th:replace="~{shared :: food}"></div>
+    </section>
+    <div class="approval" th:classappend="${approved ? 'approved' : 'pending'}">
+        <strong th:text="${approved ? 'Approved' : 'Pending approval'}"></strong>
+        <span th:unless="${approved}">You can edit your profile. Donations require administrator approval.</span>
+        <span th:if="${approved}">Your organization is approved. Donation tools are still in development.</span>
+    </div>
+    <section class="profile-card">
+        <div class="profile-title">
+            <h2>Organization profile</h2>
+            <a class="button secondary" th:href="@{${base} + '/profile/edit'}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m4 15 12-12a2 2 0 0 1 5 5L9 20l-6 1zM14 5l5 5"/>
+                </svg>Edit profile
+            </a>
+        </div>
+        <dl class="fields">
+            <div>
+                <dt>Address</dt>
+                <dd th:text="${profile.streetAddress}"></dd>
+                <dd th:text="|${profile.city}, ${profile.state} ${profile.postalCode}|"></dd>
+            </div>
+            <div>
+                <dt>Phone number</dt>
+                <dd th:text="${profile.phoneNumber}"></dd>
+            </div>
+            <th:block th:unless="${business}">
+                <div>
+                    <dt>Collection radius</dt>
+                    <dd th:text="|${profile.collectionRadiusMiles} miles|"></dd>
+                </div>
+                <div>
+                    <dt>Daily demand</dt>
+                    <dd th:text="|${profile.dailyServingDemand} servings|"></dd>
+                </div>
+                <div>
+                    <dt>Storage capacity</dt>
+                    <dd th:text="|${profile.storageCapacityServings} servings|"></dd>
+                </div>
+                <div>
+                    <dt>Cold storage</dt>
+                    <dd th:text="${profile.hasRefrigeration ? (profile.hasFreezer ? 'Refrigerator and freezer' : 'Refrigerator') : (profile.hasFreezer ? 'Freezer' : 'None')}"></dd>
+                </div>
+            </th:block>
+            <div class="full" th:with="notes=${business ? profile.pickupInstructions : profile.collectionInstructions}">
+                <dt th:text="${business ? 'Pickup instructions' : 'Collection instructions'}"></dt>
+                <dd class="notes" th:text="${#strings.isEmpty(notes) ? 'None provided' : notes}"></dd>
+            </div>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@
     <link rel="icon" th:href="@{/public/mark.svg}">
     <link rel="preload" th:href="@{/public/dm-sans.woff2}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" th:href="@{/public/site.css}">
+    <link th:if="${base != null}" rel="stylesheet" th:href="@{/public/profile.css}">
     <script defer th:src="@{/public/site.js}"></script>
 </head>
 <body>
@@ -27,6 +28,19 @@
     <path d="M14 11c-1.4-1-5-3.4-5-6a2.8 2.8 0 0 1 5-1.6A2.8 2.8 0 0 1 19 5c0 2.6-3.6 5-5 6Z"/>
     <path d="M2 12h5l4 2h3a2 2 0 0 1 0 4h-4m6-2 3-2c2.2-1.5 4.1.9 2.3 2.7L15 22l-8-2H2"/>
 </svg>
+
+<header th:fragment="profileHeader" class="topbar">
+    <div class="wrap">
+        <a th:replace="~{shared :: brand}"></a>
+        <div class="actions">
+            <span class="account-label" th:if="${business}"><svg th:replace="~{shared :: business}"></svg>Business</span>
+            <span class="account-label" th:unless="${business}"><svg th:replace="~{shared :: recipient}"></svg>Recipient</span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
 
 <main th:fragment="auth(content)" class="auth-layout">
     <section class="auth-panel">

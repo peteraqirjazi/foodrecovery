@@ -53,7 +53,10 @@ public class SecurityConfig {
                                 "/style.css",
                                 "/error"
                         ).permitAll()
-                        .requestMatchers("/api/**").denyAll()
+                        .requestMatchers("/business/**").hasRole("BUSINESS")
+                        .requestMatchers("/recipient/**").hasRole("RECIPIENT")
+                        // Keep the listing prototype and APIs closed until listing ownership is implemented.
+                        .requestMatchers("/index.html", "/app.js", "/api/**").denyAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

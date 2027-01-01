@@ -121,10 +121,13 @@ class PublicPagesTests {
                 .andExpect(redirectedUrl("/account"))
                 .andReturn();
         var session = (MockHttpSession) result.getRequest().getSession(false);
-        mvc.perform(get("/account").session(session))
+        String base = "/" + label.toLowerCase(java.util.Locale.ROOT);
+        mvc.perform(get("/account").session(session)).andExpect(redirectedUrl(base + "/dashboard"));
+        mvc.perform(get(base + "/dashboard").session(session)).andExpect(redirectedUrl(base + "/onboarding"));
+        mvc.perform(get(base + "/onboarding").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString(label + " account")))
-                .andExpect(content().string(containsString(email)));
+                .andExpect(content().string(containsString(label)))
+                .andExpect(content().string(not(containsString(email))));
         mvc.perform(get("/api/listings").session(session)).andExpect(status().isForbidden());
         mvc.perform(get("/api/klaviyo/test").session(session)).andExpect(status().isForbidden());
         mvc.perform(post("/logout").session(session).with(csrf()))

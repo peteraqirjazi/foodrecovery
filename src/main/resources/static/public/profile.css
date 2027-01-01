@@ -1,0 +1,100 @@
+/* Organization pages reuse the public palette, typography and navigation. */
+.topbar form { margin: 0; }
+.topbar form button { font-weight: 700; color: var(--green); padding: 10px 0; }
+.topbar form button:hover { text-decoration: underline; }
+.account-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-right: 1px solid var(--line);
+    padding-right: 24px;
+    font-weight: 650;
+}
+.profile-page { padding-block: 48px 72px; max-width: 950px; }
+.setup { max-width: 810px; }
+.setup .back { margin-bottom: 24px; }
+.profile-page h1 { font-size: clamp(34px, 4vw, 50px); line-height: 1.1; letter-spacing: -.055em; }
+.intro, .category { color: var(--text); font-size: 17px; margin-top: 12px; }
+.profile-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(20px, 3.1vw, 42px);
+    box-shadow: 0 8px 36px #153b2c06;
+}
+.profile-form fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.profile-form fieldset + fieldset {
+    border-top: 1px solid var(--line);
+    margin-top: 28px;
+    padding-top: 26px;
+}
+.profile-form legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 16px;
+    font-size: 22px;
+    letter-spacing: -.035em;
+}
+.profile-form legend + * { clear: both; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.full { grid-column: 1 / -1; }
+.profile-form label { margin: 0 0 6px; }
+.profile-form label span { font-weight: 450; color: var(--text); }
+.profile-form :is(input:not([type=checkbox]), select, textarea) {
+    background: white;
+    color: var(--ink);
+    border: 1px solid #b8c9bf;
+    border-radius: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    font: inherit;
+}
+.profile-form textarea { display: block; resize: vertical; }
+.profile-form .check { display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+.profile-form .fields .invalid, .profile-form fieldset textarea.invalid { border-color: #ad4224; }
+.field-error { display: block; color: #983517; font-size: 14px; margin-top: 5px; }
+.form-error, .confirmation { padding: 14px 18px; border-radius: 12px; margin-bottom: 24px; font-weight: 650; }
+.form-error { color: #8d3019; background: #ffebe5; }
+.confirmation { color: var(--green); background: #def2df; }
+.profile-actions { display: flex; justify-content: flex-end; align-items: center; gap: 24px; margin-top: 30px; }
+.profile-actions a { font-weight: 700; }
+.profile-actions .button { width: auto; margin: 0; }
+
+.profile-heading {
+    background: var(--mint);
+    padding: 22px clamp(24px, 4vw, 50px);
+    border-radius: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28%;
+    align-items: center;
+    gap: 18px;
+    overflow-wrap: anywhere;
+}
+.kicker { font-size: 14px; color: var(--green); font-weight: 750; margin-bottom: 10px; }
+.approval { display: flex; align-items: center; gap: 14px; margin: 24px 4px; color: var(--text); }
+.approval strong { font-size: 14px; border-radius: 50px; padding: 6px 14px; white-space: nowrap; }
+.pending strong { color: #704409; background: #ffebbe; }
+.approved strong { color: var(--green); background: #def2df; }
+.profile-title { display: flex; align-items: center; gap: 14px; justify-content: space-between; flex-wrap: wrap; }
+.profile-title h2 { margin: 0; font-size: 28px; text-align: left; }
+.profile-title .button { min-height: 44px; padding-inline: 18px; font-size: 15px; gap: 8px; }
+.dashboard dl { margin: 22px 0 0; gap: 0 28px; }
+.dashboard dl div { padding: 18px 0; border-top: 1px solid var(--line); }
+.dashboard dl div:last-child { padding-bottom: 0; }
+.dashboard dt { color: var(--text); font-weight: 600; font-size: 14px; }
+.dashboard dd { margin: 3px 0 0; font-size: 17px; overflow-wrap: anywhere; }
+.notes { white-space: pre-wrap; }
+
+@media (max-width: 650px) {
+    .account-label { display: none; }
+    .profile-page { padding-block: 30px 48px; }
+    .profile-heading { padding: 24px 20px; grid-template-columns: 1fr; }
+    .profile-heading .food { display: none; }
+    .approval { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 15px; }
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .profile-title h2 { font-size: 24px; }
+    .profile-actions .button { font-size: 16px; padding-inline: 18px; }
+}
