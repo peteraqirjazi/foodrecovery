@@ -1,0 +1,380 @@
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex 9d24ce1..a8938cd 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -73,6 +73,10 @@[m
+     			<artifactId>postgresql</artifactId>[m
+     			<scope>runtime</scope>[m
+ 		</dependency>[m
+[32m+[m		[32m<dependency>[m
+[32m+[m			[32m<groupId>org.springframework.boot</groupId>[m
+[32m+[m			[32m<artifactId>spring-boot-starter-security</artifactId>[m
+[32m+[m		[32m</dependency>[m
+ 	</dependencies>[m
+ [m
+ 	<build>[m
+[1mdiff --git a/src/main/java/com/foodrecovery/config/SecurityConfig.java b/src/main/java/com/foodrecovery/config/SecurityConfig.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..9f2796f[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/foodrecovery/config/SecurityConfig.java[m
+[36m@@ -0,0 +1,65 @@[m
+[32m+[m[32mpackage com.foodrecovery.config;[m
+[32m+[m
+[32m+[m[32mimport com.foodrecovery.repository.UserAccountRepository;[m
+[32m+[m
+[32m+[m[32mimport org.springframework.context.annotation.Bean;[m
+[32m+[m[32mimport org.springframework.context.annotation.Configuration;[m
+[32m+[m[32mimport org.springframework.security.config.annotation.web.builders.HttpSecurity;[m
+[32m+[m[32mimport org.springframework.security.core.userdetails.User;[m
+[32m+[m[32mimport org.springframework.security.core.userdetails.UserDetailsService;[m
+[32m+[m[32mimport org.springframework.security.core.userdetails.UsernameNotFoundException;[m
+[32m+[m[32mimport org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;[m
+[32m+[m[32mimport org.springframework.security.crypto.password.PasswordEncoder;[m
+[32m+[m[32mimport org.springframework.security.web.SecurityFilterChain;[m
+[32m+[m
+[32m+[m[32mimport java.util.Locale;[m
+[32m+[m
+[32m+[m[32m@Configuration[m
+[32m+[m[32mpublic class SecurityConfig {[m
+[32m+[m
+[32m+[m[32m    @Bean[m
+[32m+[m[32m    public PasswordEncoder passwordEncoder() {[m
+[32m+[m[32m        return new BCryptPasswordEncoder();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Bean[m
+[32m+[m[32m    public UserDetailsService userDetailsService([m
+[32m+[m[32m            UserAccountRepository repository) {[m
+[32m+[m
+[32m+[m[32m        return email -> repository.findByEmail([m
+[32m+[m[32m                        email.strip().toLowerCase(Locale.ROOT))[m
+[32m+[m[32m                .map(account -> User.withUsername(account.getEmail())[m
+[32m+[m[32m                        .password(account.getPasswordHash())[m
+[32m+[m[32m                        .roles(account.getRole().name())[m
+[32m+[m[32m                        .disabled(!account.isEnabled())[m
+[32m+[m[32m                        .build())[m
+[32m+[m[32m                .orElseThrow(() ->[m
+[32m+[m[32m                        new UsernameNotFoundException("Account not found"));[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Bean[m
+[32m+[m[32m    public SecurityFilterChain securityFilterChain([m
+[32m+[m[32m            HttpSecurity http) throws Exception {[m
+[32m+[m
+[32m+[m[32m        http[m
+[32m+[m[32m                .authorizeHttpRequests(auth -> auth[m
+[32m+[m[32m                        .requestMatchers([m
+[32m+[m[32m                                "/register",[m
+[32m+[m[32m                                "/login",[m
+[32m+[m[32m                                "/style.css",[m
+[32m+[m[32m                                "/error"[m
+[32m+[m[32m                        ).permitAll()[m
+[32m+[m[32m                        .requestMatchers("/api/**").denyAll()[m
+[32m+[m[32m                        .anyRequest().authenticated()[m
+[32m+[m[32m                )[m
+[32m+[m[32m                .formLogin(form -> form[m
+[32m+[m[32m                        .defaultSuccessUrl("/account", true)[m
+[32m+[m[32m                        .permitAll()[m
+[32m+[m[32m                )[m
+[32m+[m[32m                .logout(logout -> logout[m
+[32m+[m[32m                        .logoutSuccessUrl("/login")[m
+[32m+[m[32m                );[m
+[32m+[m
+[32m+[m[32m        return http.build();[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/com/foodrecovery/controller/RegistrationController.java b/src/main/java/com/foodrecovery/controller/RegistrationController.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..1797713[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/foodrecovery/controller/RegistrationController.java[m
+[36m@@ -0,0 +1,100 @@[m
+[32m+[m[32mpackage com.foodrecovery.controller;[m
+[32m+[m
+[32m+[m[32mimport com.foodrecovery.model.AccountRole;[m
+[32m+[m[32mimport com.foodrecovery.model.UserAccount;[m
+[32m+[m[32mimport com.foodrecovery.repository.UserAccountRepository;[m
+[32m+[m
+[32m+[m[32mimport jakarta.validation.Valid;[m
+[32m+[m[32mimport jakarta.validation.constraints.*;[m
+[32m+[m
+[32m+[m[32mimport org.springframework.dao.DataIntegrityViolationException;[m
+[32m+[m[32mimport org.springframework.security.crypto.password.PasswordEncoder;[m
+[32m+[m[32mimport org.springframework.stereotype.Controller;[m
+[32m+[m[32mimport org.springframework.ui.Model;[m
+[32m+[m[32mimport org.springframework.validation.BindingResult;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.*;[m
+[32m+[m
+[32m+[m[32mimport java.nio.charset.StandardCharsets;[m
+[32m+[m[32mimport java.util.Locale;[m
+[32m+[m
+[32m+[m[32m@Controller[m
+[32m+[m[32mpublic class RegistrationController {[m
+[32m+[m
+[32m+[m[32m    private final UserAccountRepository repository;[m
+[32m+[m[32m    private final PasswordEncoder passwordEncoder;[m
+[32m+[m
+[32m+[m[32m    public RegistrationController([m
+[32m+[m[32m            UserAccountRepository repository,[m
+[32m+[m[32m            PasswordEncoder passwordEncoder) {[m
+[32m+[m
+[32m+[m[32m        this.repository = repository;[m
+[32m+[m[32m        this.passwordEncoder = passwordEncoder;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @GetMapping("/register")[m
+[32m+[m[32m    public String registrationPage() {[m
+[32m+[m[32m        return "register";[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @PostMapping("/register")[m
+[32m+[m[32m    public String register([m
+[32m+[m[32m            @Valid @ModelAttribute RegistrationRequest request,[m
+[32m+[m[32m            BindingResult errors,[m
+[32m+[m[32m            Model model) {[m
+[32m+[m
+[32m+[m[32m        if (errors.hasErrors()) {[m
+[32m+[m[32m            model.addAttribute("error", "Invalid registration details.");[m
+[32m+[m[32m            return "register";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if (request.role() != AccountRole.BUSINESS[m
+[32m+[m[32m                && request.role() != AccountRole.RECIPIENT) {[m
+[32m+[m
+[32m+[m[32m            model.addAttribute("error", "Invalid account type.");[m
+[32m+[m[32m            return "register";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if (request.password().getBytes(StandardCharsets.UTF_8)[m
+[32m+[m[32m                .length > 72) {[m
+[32m+[m
+[32m+[m[32m            model.addAttribute("error", "Password is too long.");[m
+[32m+[m[32m            return "register";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        String email = request.email()[m
+[32m+[m[32m                .strip()[m
+[32m+[m[32m                .toLowerCase(Locale.ROOT);[m
+[32m+[m
+[32m+[m[32m        if (repository.existsByEmail(email)) {[m
+[32m+[m[32m            model.addAttribute("error", "Unable to register this account.");[m
+[32m+[m[32m            return "register";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        UserAccount account = new UserAccount([m
+[32m+[m[32m                email,[m
+[32m+[m[32m                passwordEncoder.encode(request.password()),[m
+[32m+[m[32m                request.role()[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        try {[m
+[32m+[m[32m            repository.save(account);[m
+[32m+[m[32m        } catch (DataIntegrityViolationException e) {[m
+[32m+[m[32m            model.addAttribute("error", "Unable to register this account.");[m
+[32m+[m[32m            return "register";[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return "redirect:/login";[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @GetMapping("/account")[m
+[32m+[m[32m    @ResponseBody[m
+[32m+[m[32m    public String accountPage() {[m
+[32m+[m[32m        return "You have successfully signed in!";[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public record RegistrationRequest([m
+[32m+[m[32m            @NotBlank @Email @Size(max = 254) String email,[m
+[32m+[m[32m            @NotBlank @Size(min = 12, max = 72) String password,[m
+[32m+[m[32m            @NotNull AccountRole role[m
+[32m+[m[32m    ) {}[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/com/foodrecovery/model/AccountRole.java b/src/main/java/com/foodrecovery/model/AccountRole.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2e7ccd7[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/foodrecovery/model/AccountRole.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mpackage com.foodrecovery.model;[m
+[32m+[m
+[32m+[m[32mpublic enum AccountRole {[m
+[32m+[m[32m    BUSINESS,[m
+[32m+[m[32m    RECIPIENT,[m
+[32m+[m[32m    ADMIN[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/foodrecovery/model/UserAccount.java b/src/main/java/com/foodrecovery/model/UserAccount.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..60959d9[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/foodrecovery/model/UserAccount.java[m
+[36m@@ -0,0 +1,78 @@[m
+[32m+[m[32mpackage com.foodrecovery.model;[m
+[32m+[m
+[32m+[m[32mimport jakarta.persistence.*;[m
+[32m+[m[32mimport java.time.Instant;[m
+[32m+[m
+[32m+[m[32m@Entity[m
+[32m+[m[32m@Table(name= "user_accounts")[m
+[32m+[m[32mpublic class UserAccount {[m
+[32m+[m
+[32m+[m[32m    @Id[m
+[32m+[m[32m    @GeneratedValue(strategy = GenerationType.IDENTITY)[m
+[32m+[m[32m    private Long id;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, unique = true)[m
+[32m+[m[32m    private String email;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private String passwordHash;[m
+[32m+[m
+[32m+[m[32m    @Enumerated(EnumType.STRING)[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private AccountRole role;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private boolean approved = false;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private boolean enabled = true;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, updatable = false)[m
+[32m+[m[32m    private Instant createdAt = Instant.now();[m
+[32m+[m
+[32m+[m[32m    protected UserAccount() {[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public UserAccount([m
+[32m+[m[32m            String email,[m
+[32m+[m[32m            String passwordHash,[m
+[32m+[m[32m            AccountRole role[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        this.email = email;[m
+[32m+[m[32m        this.passwordHash = passwordHash;[m
+[32m+[m[32m        this.role = role;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Long getId() {[m
+[32m+[m[32m        return id;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String getEmail() {[m
+[32m+[m[32m        return email;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String getPasswordHash() {[m
+[32m+[m[32m        return passwordHash;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public AccountRole getRole() {[m
+[32m+[m[32m        return role;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public boolean isApproved() {[m
+[32m+[m[32m        return approved;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public void setApproved(boolean approved) {[m
+[32m+[m[32m        this.approved = approved;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public boolean isEnabled() {[m
+[32m+[m[32m        return enabled;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Instant getCreatedAt() {[m
+[32m+[m[32m        return createdAt;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/foodrecovery/repository/UserAccountRepository.java b/src/main/java/com/foodrecovery/repository/UserAccountRepository.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..aa6b456[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/foodrecovery/repository/UserAccountRepository.java[m
+[36m@@ -0,0 +1,14 @@[m
+[32m+[m[32mpackage com.foodrecovery.repository;[m
+[32m+[m
+[32m+[m[32mimport com.foodrecovery.model.UserAccount;[m
+[32m+[m[32mimport org.springframework.data.jpa.repository.JpaRepository;[m
+[32m+[m
+[32m+[m[32mimport java.util.Optional;[m
+[32m+[m
+[32m+[m[32mpublic interface UserAccountRepository extends JpaRepository<UserAccount, Long> {[m
+[32m+[m
+[32m+[m[32m    Optional<UserAccount> findByEmail(String email);[m
+[32m+[m
+[32m+[m[32m    boolean existsByEmail(String email);[m
+[32m+[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/resources/application.properties b/src/main/resources/application.properties[m
+[1mindex b0eaa10..a706fc7 100644[m
+[1m--- a/src/main/resources/application.properties[m
+[1m+++ b/src/main/resources/application.properties[m
+[36m@@ -5,3 +5,4 @@[m [mspring.datasource.password=${DB_PASSWORD}[m
+ [m
+ spring.jpa.hibernate.ddl-auto=update[m
+ spring.jpa.show-sql=true[m
+[32m+[m[32mserver.address=127.0.0.1[m
+[1mdiff --git a/src/main/resources/templates/register.html b/src/main/resources/templates/register.html[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b7be8b0[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/resources/templates/register.html[m
+[36m@@ -0,0 +1,53 @@[m
+[32m+[m[32m<!DOCTYPE html>[m
+[32m+[m[32m<html lang="en" xmlns:th="http://www.thymeleaf.org">[m
+[32m+[m[32m<head>[m
+[32m+[m[32m    <meta charset="UTF-8">[m
+[32m+[m[32m    <title>Create Account</title>[m
+[32m+[m[32m    <link rel="stylesheet" href="/style.css">[m
+[32m+[m[32m</head>[m
+[32m+[m[32m<body>[m
+[32m+[m
+[32m+[m[32m<header>[m
+[32m+[m[32m    <h1>Food Recovery</h1>[m
+[32m+[m[32m</header>[m
+[32m+[m
+[32m+[m[32m<main>[m
+[32m+[m[32m    <section>[m
+[32m+[m[32m        <h2>Create an account</h2>[m
+[32m+[m
+[32m+[m[32m        <p th:if="${error}" th:text="${error}"></p>[m
+[32m+[m
+[32m+[m[32m        <form th:action="@{/register}" method="post">[m
+[32m+[m
+[32m+[m[32m            <label for="email">Email</label>[m
+[32m+[m[32m            <input id="email"[m
+[32m+[m[32m                   type="email"[m
+[32m+[m[32m                   name="email"[m
+[32m+[m[32m                   required>[m
+[32m+[m
+[32m+[m[32m            <label for="password">Password</label>[m
+[32m+[m[32m            <input id="password"[m
+[32m+[m[32m                   type="password"[m
+[32m+[m[32m                   name="password"[m
+[32m+[m[32m                   minlength="12"[m
+[32m+[m[32m                   maxlength="72"[m
+[32m+[m[32m                   required>[m
+[32m+[m
+[32m+[m[32m            <label for="role">Account Type</label>[m
+[32m+[m[32m            <select id="role" name="role" required>[m
+[32m+[m[32m                <option value="BUSINESS">Business</option>[m
+[32m+[m[32m                <option value="RECIPIENT">Recipient</option>[m
+[32m+[m[32m            </select>[m
+[32m+[m
+[32m+[m[32m            <button type="submit">Create Account</button>[m
+[32m+[m
+[32m+[m[32m        </form>[m
+[32m+[m
+[32m+[m[32m        <p>Already registered?[m
+[32m+[m[32m            <a href="/login">Sign in</a>[m
+[32m+[m[32m        </p>[m
+[32m+[m[32m    </section>[m
+[32m+[m[32m</main>[m
+[32m+[m
+[32m+[m[32m</body>[m
+[32m+[m[32m</html>[m
+\ No newline at end of file[m
