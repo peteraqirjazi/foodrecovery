@@ -54,13 +54,32 @@ class PublicPagesTests {
         }
     }
 
+    @Test
+    void registrationRequiresAnExplicitAccountType() throws Exception {
+        for (String path : new String[]{"/register", "/register?role=BUSINESS", "/register?role=RECIPIENT"}) {
+            mvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("value=\"BUSINESS\"")))
+                    .andExpect(content().string(containsString("value=\"RECIPIENT\"")))
+                    .andExpect(content().string(not(containsString("checked"))));
+        }
+        String email = "undecided@example.org";
+        mvc.perform(post("/register").with(csrf()).param("email", email).param("password", password))
+                .andExpect(view().name("register"))
+                .andExpect(model().attributeHasFieldErrors("registrationRequest", "role"))
+                .andExpect(content().string(not(containsString("checked"))));
+        assertThat(accounts.existsByEmail(email)).isFalse();
+    }
+
     @ParameterizedTest
     @CsvSource({"BUSINESS,Business", "RECIPIENT,Recipient"})
     void sharedSignInUsesTheRegisteredRole(AccountRole role, String label) throws Exception {
         String email = "member@example.org";
-        mvc.perform(get("/register").param("role", role.name()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("value=\"" + role + "\" selected")));
+        mvc.perform(post("/register").with(csrf())
+                        .param("email", email).param("password", "short").param("role", role.name()))
+                .andExpect(view().name("register"))
+                .andExpect(model().attribute("selectedRole", role))
+                .andExpect(content().string(containsString("checked=\"checked\"")));
         mvc.perform(post("/register").with(csrf())
                         .param("email", email).param("password", password).param("role", role.name()))
                 .andExpect(redirectedUrl("/login?registered"));

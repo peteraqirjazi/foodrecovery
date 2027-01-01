@@ -8,11 +8,21 @@
         <p>Join the local food recovery network.</p>
         <p class="notice error" role="alert" th:if="${error}" th:text="${error}"></p>
         <form th:action="@{/register}" method="post">
-            <label for="role">Account type</label>
-            <select id="role" name="role" required>
-                <option value="BUSINESS" th:selected="${!recipient}">Business</option>
-                <option value="RECIPIENT" th:selected="${recipient}">Recipient</option>
-            </select>
+            <fieldset class="account-type">
+                <legend>Account type</legend>
+                <div class="role-options">
+                    <label>
+                        <input type="radio" name="role" value="BUSINESS" required autocomplete="off"
+                               th:checked="${selectedRole?.name() == 'BUSINESS'}">
+                        <svg th:replace="~{shared :: business}"></svg>Business
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="RECIPIENT" required autocomplete="off"
+                               th:checked="${selectedRole?.name() == 'RECIPIENT'}">
+                        <svg th:replace="~{shared :: recipient}"></svg>Recipient
+                    </label>
+                </div>
+            </fieldset>
             <div th:replace="~{shared :: credentials(true)}"></div>
             <button class="button" type="submit">Create account <svg th:replace="~{shared :: arrow}"></svg></button>
         </form>

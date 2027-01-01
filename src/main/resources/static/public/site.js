@@ -17,6 +17,29 @@ if (menu) {
     });
 }
 
+const formLink = document.querySelector(".auth-link a");
+if (formLink) {
+    const content = formLink.closest(".auth-content");
+    let fade;
+    formLink.addEventListener("click", async event => {
+        if (!content.animate || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        event.preventDefault();
+        if (fade) return;
+        fade = content.animate({ opacity: 0 }, { duration: 160, easing: "ease-in", fill: "forwards" });
+        await fade.finished;
+        location.assign(formLink.href);
+    });
+    // Restore the form when the browser reuses this page from its back/forward cache.
+    window.addEventListener("pageshow", event => {
+        if (!event.persisted) return;
+        fade?.cancel();
+        fade = null;
+    });
+}
+
 const reveal = document.querySelector(".reveal");
 if (reveal) {
     const password = document.getElementById("password");

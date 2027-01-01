@@ -94,13 +94,13 @@
                 <svg th:replace="~{shared :: business}"></svg>
                 <h3>Businesses</h3>
                 <p>From neighborhood bakeries and cafés to grocery stores and restaurants, share extra food with local organizations.</p>
-                <a th:unless="${signedIn}" th:href="@{/register(role='BUSINESS')}">Register a business <svg th:replace="~{shared :: arrow}"></svg></a>
+                <a th:unless="${signedIn}" th:href="@{/register}">Register a business <svg th:replace="~{shared :: arrow}"></svg></a>
             </article>
             <article>
                 <svg th:replace="~{shared :: recipient}"></svg>
                 <h3>Recipients</h3>
                 <p>Food banks, shelters, community kitchens, and charities can find food that fits the needs of the people they serve.</p>
-                <a th:unless="${signedIn}" th:href="@{/register(role='RECIPIENT')}">Register as a recipient <svg th:replace="~{shared :: arrow}"></svg></a>
+                <a th:unless="${signedIn}" th:href="@{/register}">Register as a recipient <svg th:replace="~{shared :: arrow}"></svg></a>
             </article>
         </div>
     </section>

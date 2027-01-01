@@ -32,8 +32,7 @@ public class RegistrationController {
     }
 
     @GetMapping("/register")
-    public String registrationPage(@RequestParam(required = false) String role, Model model) {
-        model.addAttribute("recipient", "RECIPIENT".equals(role));
+    public String registrationPage() {
         return "register";
     }
 
@@ -43,7 +42,11 @@ public class RegistrationController {
             BindingResult errors,
             Model model) {
 
-        model.addAttribute("recipient", request.role() == AccountRole.RECIPIENT);
+        model.addAttribute("selectedRole", request.role());
+        if (errors.hasFieldErrors("role")) {
+            model.addAttribute("error", "Choose Business or Recipient to continue.");
+            return "register";
+        }
         if (errors.hasErrors()) {
             model.addAttribute("error", "Invalid registration details.");
             return "register";
