@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Food Recovery</h1>
+</header>
+
+<main>
+    <section>
+        <h2>Create an account</h2>
+
+        <p th:if="${error}" th:text="${error}"></p>
+
+        <form th:action="@{/register}" method="post">
+
+            <label for="email">Email</label>
+            <input id="email"
+                   type="email"
+                   name="email"
+                   required>
+
+            <label for="password">Password</label>
+            <input id="password"
+                   type="password"
+                   name="password"
+                   minlength="12"
+                   maxlength="72"
+                   required>
+
+            <label for="role">Account Type</label>
+            <select id="role" name="role" required>
+                <option value="BUSINESS">Business</option>
+                <option value="RECIPIENT">Recipient</option>
+            </select>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p>Already registered?
+            <a href="/login">Sign in</a>
+        </p>
+    </section>
+</main>
+
+</body>
+</html>
